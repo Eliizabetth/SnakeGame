@@ -12,6 +12,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.util.Random;
 import java.awt.Font;
+import java.awt.FontMetrics;
 
 public class GamePanel extends JPanel {
 
@@ -41,6 +42,8 @@ public class GamePanel extends JPanel {
 	
 	int score= 0;
 	int speed = 150;
+	GameFrame frame;
+	String dificultad;
 	
 	static final int inicioX = 250;
 	static final int inicioY = 100;
@@ -51,7 +54,10 @@ public class GamePanel extends JPanel {
 
 	LinkedList<Point> snakeBody;
 
-	public GamePanel() {
+	public GamePanel(GameFrame frame, String dificultad) {
+		this.frame = frame;
+		this.dificultad = dificultad;
+		
 		
 		// Posición inicial de la cabeza de la serpiente
 		snakeX = 250;
@@ -141,7 +147,7 @@ public class GamePanel extends JPanel {
 			}	
 			
 		});
-
+			configurarDificultad();
 		// Timer que ejecuta el ciclo del juego cada 150 ms
 			timer = new Timer(speed, e -> {
 				if(!gameOver) {
@@ -156,7 +162,19 @@ public class GamePanel extends JPanel {
 			timer.start();
 	}
 		
-		
+		private void configurarDificultad() {
+			switch(dificultad) {
+			case "FACIL":
+				speed = 200;
+				break;
+			case "MEDIO":
+				speed = 150;
+				break;
+			case "DIFICIL":
+				speed = 100;
+				break;
+			}
+		}
 		// Método encargado de dibujar los elementos del juego
 		public void paintComponent(Graphics g) {
 			super.paintComponent(g);
@@ -204,30 +222,40 @@ public class GamePanel extends JPanel {
 		    g.fillOval(manzanitaX, manzanitaY, UNIT_SIZE, UNIT_SIZE);
 		    
 		    //Borde Manzana
-		    g.setColor(new Color(200, 200, 200));
+		    g.setColor(Color.WHITE);
 		    g.drawOval(manzanitaX, manzanitaY, UNIT_SIZE, UNIT_SIZE);
 		    
 		    g.setColor(Color.WHITE);
-		    g.drawString("Score: " + score, WIDTH - 100, 20);
+		    g.drawString("Score: " + score, WIDTH - 100, 30);
 			
 		    if (gameOver) {
 		        g.setColor(Color.RED);
-		        g.setFont(new Font("Times New Roman", Font.BOLD, 30));
-		        g.drawString("GAME OVER", WIDTH / 2 - 100, HEIGHT / 2);
+		        String gameOv = "GAME OVER";
+		        g.setFont(new Font("Times New Roman", Font.BOLD, 40));
 
+		        FontMetrics fm = g.getFontMetrics();
+		        int x = (getWidth() - fm.stringWidth(gameOv)) /2;
+		        int y = (getHeight() - fm.stringWidth(gameOv)) /2 + fm.getAscent();
+		        g.drawString(gameOv, x, y);
+		        
 		        g.setFont(new Font("Times New Roman", Font.BOLD, 20));
-		        g.drawString("Score final: " + score, WIDTH / 2 - 80, HEIGHT / 2 + 40);
+		        g.drawString("Score final: " + score, WIDTH / 2 - 60, HEIGHT / 2 + 0);
+		        
 		        g.setFont(new Font("Times New Roman", Font.BOLD, 16));
-		        g.drawString("Presiona R para reiniciar", WIDTH / 2 - 110, HEIGHT / 2 + 70);
+		        g.drawString("Presiona R para reiniciar", WIDTH / 2 - 90, HEIGHT / 2 + 70);
 		        
 		    }
 		    if (pausado && !gameOver) {
 		        g.setColor(Color.BLUE);
 		        g.setFont(new Font("Times New Roman", Font.BOLD, 30));
-		        g.drawString("PAUSA", WIDTH / 2 - 60, HEIGHT / 2);
-
+		        String pausa = "PAUSADO";
+		        FontMetrics fm = g.getFontMetrics();
+		        int x = (getWidth() - fm.stringWidth(pausa)) /2;
+		        int y = (getHeight() - fm.stringWidth(pausa)) /2 + fm.getAscent();
+		        g.drawString(pausa, x, y);
+		        
 		        g.setFont(new Font("Times New Roman", Font.BOLD, 16));
-		        g.drawString("Presiona P para continuar: " + score, WIDTH / 2 - 120, HEIGHT / 2 + 40);
+		        g.drawString("Presiona P para continuar", WIDTH / 2 - 85, HEIGHT / 2 + 0);
 		    }
 		}
 		
